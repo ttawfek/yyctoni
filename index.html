@@ -2843,6 +2843,126 @@
       color: var(--bh-soft);
     }
 
+    /* listings rendered from /api/listings */
+    .bh-listing[role="button"] {
+      cursor: pointer;
+      border-radius: 18px;
+    }
+
+    .bh-listing[role="button"]:focus-visible {
+      outline: 2px solid var(--bh-accent);
+      outline-offset: 6px;
+    }
+
+    .bh-listing-count {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(23, 20, 18, .72);
+      color: #fbf9ef;
+      font-family: var(--bh-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+    }
+
+    .bh-listing--skeleton .bh-listing-img {
+      animation: bh-skeleton 1.4s ease-in-out infinite;
+    }
+
+    @keyframes bh-skeleton {
+      50% { opacity: .55; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bh-listing--skeleton .bh-listing-img { animation: none; }
+    }
+
+    .bh-listings-fallback {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      padding: clamp(32px, 6vw, 64px) 0;
+      text-align: center;
+    }
+
+    .bh-listings-fallback[hidden] { display: none; }
+
+    .bh-gallery {
+      width: min(1100px, 94vw);
+      max-height: 94vh;
+      padding: 0;
+      border: 1px solid var(--bh-line);
+      border-radius: 20px;
+      background: var(--bh-bg);
+      color: var(--bh-ink);
+      overflow: auto;
+    }
+
+    .bh-gallery::backdrop {
+      background: rgba(10, 9, 8, .78);
+    }
+
+    .bh-gallery-stage {
+      position: relative;
+      background: #0f0d0c;
+      touch-action: pan-y;
+    }
+
+    .bh-gallery-img {
+      display: block;
+      width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+    }
+
+    .bh-gallery-nav,
+    .bh-gallery-close {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(251, 249, 239, .9);
+      color: #171412;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .bh-gallery-nav { top: 50%; transform: translateY(-50%); }
+    .bh-gallery-nav.prev { left: 14px; }
+    .bh-gallery-nav.next { right: 14px; }
+    .bh-gallery-nav[hidden] { display: none; }
+    .bh-gallery-close { top: 14px; right: 14px; font-size: 1.6rem; }
+
+    .bh-gallery-count {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(23, 20, 18, .72);
+      color: #fbf9ef;
+      font-family: var(--bh-mono);
+      font-size: 0.72rem;
+    }
+
+    .bh-gallery-info {
+      display: grid;
+      gap: 16px;
+      justify-items: start;
+      padding: 8px clamp(16px, 3vw, 28px) clamp(20px, 3vw, 28px);
+    }
+
+    .bh-gallery-info .bh-listing-body { width: 100%; }
+    .bh-gallery-desc { color: var(--bh-muted); white-space: pre-line; }
+    .bh-gallery-desc:empty { display: none; }
+    .bh-gallery-info [hidden] { display: none; }
+
     .bh-listing-body p {
       grid-column: 1 / -1;
       font-family: var(--bh-mono);
@@ -3566,68 +3686,34 @@
             </div>
           </div>
 
-          <div class="bh-listings">
-            <article class="bh-listing bh-reveal">
-              <div class="bh-listing-img"
-                style="background-image: url('https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&amp;fit=crop&amp;w=1200&amp;q=80')">
-                <span class="bh-listing-chip">Featured</span>
-              </div>
-              <div class="bh-listing-body">
-                <h2>Modern inner-city home</h2><strong>$849,900</strong>
-                <p>4 bed &middot; 3.5 bath &middot; Altadore</p>
-              </div>
-            </article>
-            <article class="bh-listing bh-reveal">
-              <div class="bh-listing-img"
-                style="background-image: url('https://images.unsplash.com/photo-1576941089067-2de3c901e126?auto=format&amp;fit=crop&amp;w=1200&amp;q=80')">
-                <span class="bh-listing-chip">Just listed</span>
-              </div>
-              <div class="bh-listing-body">
-                <h2>Bright family retreat</h2><strong>$679,900</strong>
-                <p>3 bed &middot; 2.5 bath &middot; Mahogany</p>
-              </div>
-            </article>
-            <article class="bh-listing bh-reveal">
-              <div class="bh-listing-img"
-                style="background-image: url('https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&amp;fit=crop&amp;w=1200&amp;q=80')">
-                <span class="bh-listing-chip">Airbnb ready</span>
-              </div>
-              <div class="bh-listing-body">
-                <h2>Stylish condo investment</h2><strong>$329,900</strong>
-                <p>2 bed &middot; 2 bath &middot; Beltline &middot; STR-friendly</p>
-              </div>
-            </article>
-            <article class="bh-listing bh-reveal">
-              <div class="bh-listing-img"
-                style="background-image: url('https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&amp;fit=crop&amp;w=1200&amp;q=80')">
-                <span class="bh-listing-chip">Coming soon</span>
-              </div>
-              <div class="bh-listing-body">
-                <h2>Charming bungalow</h2><strong>$524,000</strong>
-                <p>3 bed &middot; 2 bath &middot; Signal Hill</p>
-              </div>
-            </article>
-            <article class="bh-listing bh-reveal">
-              <div class="bh-listing-img"
-                style="background-image: url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&amp;fit=crop&amp;w=1200&amp;q=80')">
-                <span class="bh-listing-chip">Sold</span>
-              </div>
-              <div class="bh-listing-body">
-                <h2>Executive estate</h2><strong>$1,249,000</strong>
-                <p>5 bed &middot; 4 bath &middot; Aspen Woods</p>
-              </div>
-            </article>
-            <article class="bh-listing bh-reveal">
-              <div class="bh-listing-img"
-                style="background-image: url('https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&amp;fit=crop&amp;w=1200&amp;q=80')">
-                <span class="bh-listing-chip">Investor pick</span>
-              </div>
-              <div class="bh-listing-body">
-                <h2>Downtown loft</h2><strong>$289,900</strong>
-                <p>1 bed &middot; 1 bath &middot; Currie</p>
-              </div>
-            </article>
+          <div class="bh-listings" id="listingsGrid" aria-live="polite" aria-busy="true">
+            <div class="bh-listing bh-listing--skeleton" aria-hidden="true"><div class="bh-listing-img"></div></div>
+            <div class="bh-listing bh-listing--skeleton" aria-hidden="true"><div class="bh-listing-img"></div></div>
+            <div class="bh-listing bh-listing--skeleton" aria-hidden="true"><div class="bh-listing-img"></div></div>
           </div>
+
+          <div class="bh-listings-fallback" id="listingsFallback" hidden>
+            <p class="bh-lead">Listings are being updated &mdash; contact Toni for current availability.</p>
+            <a class="bh-btn bh-btn--gold" href="/contact" data-page="contact">Contact Toni</a>
+          </div>
+
+          <dialog class="bh-gallery" id="listingGallery" aria-labelledby="galleryTitle">
+            <div class="bh-gallery-stage">
+              <img class="bh-gallery-img" id="galleryImg" alt="" />
+              <button type="button" class="bh-gallery-nav prev" id="galleryPrev" aria-label="Previous photo">&#8592;</button>
+              <button type="button" class="bh-gallery-nav next" id="galleryNext" aria-label="Next photo">&#8594;</button>
+              <span class="bh-gallery-count" id="galleryCount"></span>
+              <button type="button" class="bh-gallery-close" id="galleryClose" aria-label="Close">&times;</button>
+            </div>
+            <div class="bh-gallery-info">
+              <div class="bh-listing-body">
+                <h2 id="galleryTitle"></h2><strong id="galleryPrice"></strong>
+                <p id="galleryMeta"></p>
+              </div>
+              <p class="bh-gallery-desc" id="galleryDesc"></p>
+              <a class="bh-btn bh-btn--gold" id="galleryMls" target="_blank" rel="noopener" hidden>View on MLS&reg;</a>
+            </div>
+          </dialog>
 
           <div class="bh-center bh-center--stack">
             <p class="bh-note">Listing details are illustrative. Contact Toni for current availability, pricing,
@@ -4338,6 +4424,114 @@
       setMode();
     })();
 
+  </script>
+  <script type="module">
+    // Listings page: render cards from /api/listings and show a photo gallery.
+    // Listing text is only ever set with textContent/setAttribute (never innerHTML).
+    import { formatPrice, metaLine } from '/js/listing-format.js';
+
+    const grid = document.getElementById('listingsGrid');
+    const fallback = document.getElementById('listingsFallback');
+    const dialog = document.getElementById('listingGallery');
+    const img = document.getElementById('galleryImg');
+    const prev = document.getElementById('galleryPrev');
+    const next = document.getElementById('galleryNext');
+    const count = document.getElementById('galleryCount');
+    let current = null;
+    let index = 0;
+
+    const el = (tag, cls, text) => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+    const cssUrl = (url) => `url("${encodeURI(url).replace(/"/g, '%22')}")`;
+
+    function card(listing) {
+      const article = el('article', 'bh-listing bh-reveal');
+      article.tabIndex = 0;
+      article.setAttribute('role', 'button');
+      article.setAttribute('aria-label', `${listing.title}, ${formatPrice(listing.price)}. View photos`);
+
+      const photo = el('div', 'bh-listing-img');
+      photo.style.backgroundImage = cssUrl(listing.photos[0]);
+      if (listing.status) photo.append(el('span', 'bh-listing-chip', listing.status));
+      if (listing.photos.length > 1) photo.append(el('span', 'bh-listing-count', `1/${listing.photos.length}`));
+
+      const body = el('div', 'bh-listing-body');
+      body.append(el('h2', '', listing.title), el('strong', '', formatPrice(listing.price)), el('p', '', metaLine(listing)));
+      article.append(photo, body);
+
+      article.addEventListener('click', () => openGallery(listing));
+      article.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGallery(listing); }
+      });
+      return article;
+    }
+
+    function showPhoto(i) {
+      const total = current.photos.length;
+      index = (i + total) % total;
+      img.src = current.photos[index];
+      img.alt = `${current.title}, photo ${index + 1} of ${total}`;
+      count.textContent = `${index + 1}/${total}`;
+      prev.hidden = next.hidden = count.hidden = total < 2;
+    }
+
+    function openGallery(listing) {
+      current = listing;
+      document.getElementById('galleryTitle').textContent = listing.title;
+      document.getElementById('galleryPrice').textContent = formatPrice(listing.price);
+      document.getElementById('galleryMeta').textContent = metaLine(listing);
+      document.getElementById('galleryDesc').textContent = listing.description || '';
+      const mls = document.getElementById('galleryMls');
+      mls.hidden = !listing.mlsUrl;
+      if (listing.mlsUrl) mls.href = listing.mlsUrl;
+      showPhoto(0);
+      dialog.showModal();
+    }
+
+    prev.addEventListener('click', () => showPhoto(index - 1));
+    next.addEventListener('click', () => showPhoto(index + 1));
+    document.getElementById('galleryClose').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('keydown', (e) => {
+      if (!current || current.photos.length < 2) return;
+      if (e.key === 'ArrowLeft') showPhoto(index - 1);
+      if (e.key === 'ArrowRight') showPhoto(index + 1);
+    });
+
+    let startX = null;
+    const stage = dialog.querySelector('.bh-gallery-stage');
+    stage.addEventListener('pointerdown', (e) => { startX = e.clientX; });
+    stage.addEventListener('pointerup', (e) => {
+      if (startX === null || !current || current.photos.length < 2) return;
+      const dx = e.clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 40) showPhoto(index + (dx < 0 ? 1 : -1));
+    });
+
+    function showFallback() {
+      grid.hidden = true;
+      fallback.hidden = false;
+    }
+
+    try {
+      const res = await fetch('/api/listings', { headers: { accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const { listings } = await res.json();
+      if (!Array.isArray(listings) || !listings.length) {
+        showFallback();
+      } else {
+        grid.replaceChildren(...listings.map(card));
+      }
+    } catch (err) {
+      console.warn('Listings unavailable', err);
+      showFallback();
+    } finally {
+      grid.removeAttribute('aria-busy');
+    }
   </script>
 </body>
 
