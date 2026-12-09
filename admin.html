@@ -437,7 +437,8 @@
       $('login').hidden = true;
       const retry = state.afterLogin;
       state.afterLogin = null;
-      if (retry) retry(); else load();
+      // Never reload over an open edit (e.g. the session expired during a photo upload).
+      if (retry) retry(); else if (!state.editing) load();
     });
 
     $('logoutBtn').addEventListener('click', async () => {
@@ -485,7 +486,7 @@
         banner('error', 'Please fix these before saving:', { list: data.errors });
         return false;
       }
-      banner('error', 'Save failed. Check your connection and try again.');
+      banner('error', data?.error || 'Save failed. Check your connection and try again.');
       return false;
     }
 
