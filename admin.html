@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Listings admin | YYCToni</title>
+  <link rel="icon" href="/images/favicon.ico" sizes="any" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" />
+  <script>
+    // Same theme preference as the public site.
+    try {
+      const t = localStorage.getItem('yyctoni-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { }
+  </script>
+  <style>
+    :root {
+      --bh-display: 'Inter Tight', 'Inter', Arial, sans-serif;
+      --bh-body: 'Inter', Arial, sans-serif;
+      --bh-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --bh-bg: #171412;
+      --bh-ink: #fbf9ef;
+      --bh-soft: #8e827c;
+      --bh-muted: #b3a9a2;
+      --bh-card: #221e1b;
+      --bh-line: rgba(251, 249, 239, 0.12);
+      --bh-accent: #f2b33d;
+      --bh-gold: #f2d675;
+      --bh-gold-hover: #e8c85c;
+      --bh-gold-text: #14161c;
+      --bh-danger: #ff6b5b;
+      --bh-ok: #6fd08c;
+    }
+
+    :root[data-theme="light"] {
+      --bh-bg: #fbf9ef;
+      --bh-ink: #171412;
+      --bh-muted: #6c6660;
+      --bh-card: #f2f0e7;
+      --bh-line: rgba(23, 20, 18, 0.1);
+      --bh-accent: #ff7722;
+      --bh-danger: #c8321f;
+      --bh-ok: #1f8a43;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bh-bg);
+      color: var(--bh-ink);
+      font-family: var(--bh-body);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    [hidden] { display: none !important; }
+
+    h1, h2 {
+      font-family: var(--bh-display);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 0;
+    }
+
+    h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+    h2 { font-size: 1.4rem; }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px clamp(14px, 4vw, 32px) 80px;
+    }
+
+    .mono {
+      font-family: var(--bh-mono);
+      font-size: .72rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--bh-soft);
+    }
+
+    button, .btn {
+      font: inherit;
+      font-weight: 600;
+      border: 1px solid var(--bh-line);
+      background: transparent;
+      color: var(--bh-ink);
+      border-radius: 999px;
+      padding: 10px 18px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--bh-card); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--bh-accent);
+      outline-offset: 2px;
+    }
+
+    .btn-gold { background: var(--bh-gold); color: var(--bh-gold-text); border-color: transparent; }
+    .btn-gold:hover { background: var(--bh-gold-hover); }
+    .btn-danger { color: var(--bh-danger); }
+    .btn-icon { padding: 0; width: 44px; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--bh-line);
+      margin-bottom: 20px;
+    }
+
+    .topbar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .banner {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--bh-line);
+      background: var(--bh-card);
+    }
+
+    .banner.error { border-color: var(--bh-danger); }
+    .banner.ok { border-color: var(--bh-ok); }
+    .banner ul { margin: 6px 0 0; padding-left: 20px; }
+    .banner button { margin-top: 10px; }
+
+    /* listing rows */
+    .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+
+    .row {
+      display: grid;
+      grid-template-columns: auto 72px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid var(--bh-line);
+      border-radius: 14px;
+      background: var(--bh-card);
+    }
+
+    .row.dragging { opacity: .5; }
+    .row.drop-target { border-color: var(--bh-accent); }
+
+    .handle { display: grid; gap: 2px; }
+    .handle button { width: 36px; min-height: 30px; padding: 0; border-radius: 8px; font-size: .8rem; }
+
+    .thumb {
+      width: 72px;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      background: var(--bh-bg) center / cover no-repeat;
+    }
+
+    .row-main { min-width: 0; }
+    .row-title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 2px; }
+
+    .pill { font-family: var(--bh-mono); font-size: .68rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--bh-line); }
+    .pill.live { color: var(--bh-ok); border-color: currentColor; }
+    .pill.draft { color: var(--bh-soft); }
+
+    .row-actions { display: flex; gap: 6px; }
+
+    .empty { padding: 40px 0; text-align: center; color: var(--bh-muted); }
+
+    /* editor */
+    .editor { display: grid; gap: 18px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .span-2 { grid-column: span 2; }
+    .span-4 { grid-column: 1 / -1; }
+
+    label { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; }
+    label small { font-weight: 400; color: var(--bh-soft); }
+
+    input, select, textarea {
+      font: inherit;
+      color: var(--bh-ink);
+      background: var(--bh-card);
+      border: 1px solid var(--bh-line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 44px;
+      width: 100%;
+    }
+
+    textarea { min-height: 110px; resize: vertical; }
+
+    .check { display: flex; align-items: center; gap: 10px; }
+    .check input { width: 22px; min-height: 22px; }
+
+    .photos { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .photo {
+      position: relative;
+      width: 150px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .photo .thumb { width: 150px; }
+    .photo .cover {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(23, 20, 18, .8);
+      color: #fbf9ef;
+      font-family: var(--bh-mono);
+      font-size: .65rem;
+    }
+
+    .photo .controls { display: flex; gap: 4px; justify-content: space-between; }
+    .photo .controls button { min-height: 36px; padding: 0 10px; flex: 1; }
+
+    .photo.uploading .thumb { display: grid; place-items: center; font-size: .8rem; color: var(--bh-muted); }
+
+    .add-photo {
+      width: 150px;
+      aspect-ratio: 4 / 3;
+      border: 1px dashed var(--bh-soft);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--bh-muted);
+      font-size: .85rem;
+    }
+
+    .add-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; min-height: 0; }
+    .add-photo:focus-within { outline: 2px solid var(--bh-accent); }
+
+    .photo-msgs { margin: 0; padding-left: 18px; color: var(--bh-danger); font-size: .9rem; }
+
+    .editor-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
+    /* login */
+    .login {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: color-mix(in srgb, var(--bh-bg) 92%, transparent);
+      z-index: 10;
+    }
+
+    .login form {
+      width: min(380px, 100%);
+      display: grid;
+      gap: 14px;
+      padding: 28px;
+      border: 1px solid var(--bh-line);
+      border-radius: 18px;
+      background: var(--bh-bg);
+    }
+
+    .login .error { color: var(--bh-danger); min-height: 1.3em; margin: 0; }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .span-2 { grid-column: 1 / -1; }
+      .row { grid-template-columns: auto 56px minmax(0, 1fr); }
+      .thumb { width: 56px; }
+      .row-actions { grid-column: 1 / -1; justify-content: flex-end; }
+      .photo, .photo .thumb, .add-photo { width: calc(50vw - 30px); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login" id="login" hidden>
+    <form id="loginForm">
+      <h1>Listings admin</h1>
+      <p class="mono" id="loginHint">Enter the admin password</p>
+      <label>Password
+        <input type="password" id="password" autocomplete="current-password" required />
+      </label>
+      <p class="error" id="loginError" role="alert"></p>
+      <button type="submit" class="btn-gold" id="loginBtn">Log in</button>
+    </form>
+  </div>
+
+  <main class="wrap" id="app" hidden>
+    <header class="topbar">
+      <div>
+        <p class="mono">YYCToni &middot; admin</p>
+        <h1 id="viewTitle">Listings</h1>
+      </div>
+      <div class="actions">
+        <a class="btn" href="/listings" target="_blank" rel="noopener">View site</a>
+        <button type="button" class="btn-gold" id="newBtn">+ New listing</button>
+        <button type="button" id="logoutBtn">Log out</button>
+      </div>
+    </header>
+
+    <div id="banner" role="status" aria-live="polite"></div>
+
+    <section id="listView">
+      <ul class="rows" id="rows"></ul>
+      <p class="empty" id="empty" hidden>No listings yet. Add one with &ldquo;+ New listing&rdquo;.</p>
+    </section>
+
+    <form class="editor" id="editor" hidden novalidate>
+      <div class="grid">
+        <label class="span-4">Title
+          <input id="f-title" maxlength="80" required />
+        </label>
+        <label class="span-2">Price (CAD)
+          <input id="f-price" inputmode="numeric" placeholder="849,900" required />
+        </label>
+        <label>Beds
+          <input id="f-beds" type="number" min="0" step="1" inputmode="numeric" required />
+        </label>
+        <label>Baths
+          <input id="f-baths" type="number" min="0" step="0.5" inputmode="decimal" required />
+        </label>
+        <label class="span-2">Neighbourhood
+          <input id="f-area" maxlength="60" placeholder="Altadore" />
+        </label>
+        <label class="span-2">Status chip
+          <select id="f-status"></select>
+        </label>
+        <label class="span-2">Extra <small>(added after the neighbourhood, e.g. STR-friendly)</small>
+          <input id="f-extra" maxlength="60" />
+        </label>
+        <label class="span-2">MLS&reg; link <small>(optional, https://…)</small>
+          <input id="f-mls" type="url" placeholder="https://www.realtor.ca/…" />
+        </label>
+        <label class="span-4">Description <small>(optional, up to 600 characters)</small>
+          <textarea id="f-desc" maxlength="600"></textarea>
+        </label>
+      </div>
+
+      <div>
+        <p style="font-weight:600;margin:0 0 8px">Photos <small class="mono">1 to 5 &middot; first one is the cover</small></p>
+        <div class="photos" id="photos"></div>
+        <ul class="photo-msgs" id="photoMsgs"></ul>
+      </div>
+
+      <label class="check"><input type="checkbox" id="f-published" /> Published (visible on the website)</label>
+
+      <div class="editor-actions">
+        <button type="button" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn-gold" id="saveBtn">Save listing</button>
+      </div>
+    </form>
+  </main>
+
+  <script type="module">
+    import { formatPrice, STATUSES } from '/js/listing-format.js';
+    import { resizeToWebp } from '/js/image-resize.js';
+
+    const MAX_PHOTOS = 5;
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, props = {}, ...children) => {
+      const node = Object.assign(document.createElement(tag), props);
+      node.append(...children);
+      return node;
+    };
+
+    const state = {
+      rev: 0,
+      listings: [],
+      editing: null,   // working copy of the listing in the editor
+      isNew: false,
+      dirty: false,
+      uploads: 0,
+      afterLogin: null, // retried after a re-login (expired session)
+    };
+
+    // ---------- API ----------
+    async function api(method, path, body, headers = {}) {
+      const res = await fetch(path, {
+        method,
+        credentials: 'same-origin',
+        headers: body instanceof Blob ? headers : { 'content-type': 'application/json', ...headers },
+        body: body === undefined ? undefined : body instanceof Blob ? body : JSON.stringify(body),
+      });
+      let data = null;
+      try { data = await res.json(); } catch { }
+      return { status: res.status, data };
+    }
+
+    // ---------- banner ----------
+    function banner(kind, text, { list = [], action } = {}) {
+      const box = $('banner');
+      box.replaceChildren();
+      if (!kind) return;
+      const div = el('div', { className: `banner ${kind}` }, el('div', { textContent: text }));
+      if (list.length) div.append(el('ul', {}, ...list.map((t) => el('li', { textContent: t }))));
+      if (action) div.append(el('button', { type: 'button', textContent: action.label, onclick: action.run }));
+      box.append(div);
+      if (kind === 'error') box.scrollIntoView({ block: 'nearest' });
+    }
+
+    // ---------- login ----------
+    function showLogin(hint) {
+      $('loginHint').textContent = hint || 'Enter the admin password';
+      $('loginError').textContent = '';
+      $('login').hidden = false;
+      $('password').value = '';
+      $('password').focus();
+    }
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('loginBtn').disabled = true;
+      $('loginError').textContent = '';
+      const { status } = await api('POST', '/api/login', { password: $('password').value });
+      $('loginBtn').disabled = false;
+      if (status !== 200) {
+        $('loginError').textContent = status === 401 ? 'Wrong password.' : 'Could not log in. Try again.';
+        return;
+      }
+      $('login').hidden = true;
+      const retry = state.afterLogin;
+      state.afterLogin = null;
+      // Never reload over an open edit (e.g. the session expired during a photo upload).
+      if (retry) retry(); else if (!state.editing) load();
+    });
+
+    $('logoutBtn').addEventListener('click', async () => {
+      if (state.dirty && !confirm('Discard unsaved changes and log out?')) return;
+      state.dirty = false;
+      await api('POST', '/api/logout');
+      $('app').hidden = true;
+      showLogin();
+    });
+
+    // ---------- load + save ----------
+    async function load() {
+      const { status, data } = await api('GET', '/api/listings?all=1');
+      if (status === 401) return showLogin();
+      if (status !== 200) return banner('error', 'Could not load listings. Refresh to try again.');
+      state.rev = data.rev;
+      state.listings = data.listings;
+      $('app').hidden = false;
+      closeEditor();
+      renderList();
+    }
+
+    // Saves the whole list. Resolves true on success.
+    async function save(listings, successText) {
+      const { status, data } = await api('PUT', '/api/listings', { baseRev: state.rev, listings });
+      if (status === 200) {
+        state.rev = data.rev;
+        state.listings = data.listings;
+        banner('ok', `${successText} The public page updates within about a minute.`);
+        return true;
+      }
+      if (status === 401) {
+        return new Promise((resolve) => {
+          state.afterLogin = async () => resolve(await save(listings, successText));
+          showLogin('Your session expired. Log in again to save your changes.');
+        });
+      }
+      if (status === 409) {
+        banner('error', 'Someone saved changes since you opened this page (maybe in another tab). Reload to see them — your unsaved edits here will be lost.', {
+          action: { label: 'Reload', run: () => { state.dirty = false; location.reload(); } },
+        });
+        return false;
+      }
+      if (status === 400 && data?.errors) {
+        banner('error', 'Please fix these before saving:', { list: data.errors });
+        return false;
+      }
+      banner('error', data?.error || 'Save failed. Check your connection and try again.');
+      return false;
+    }
+
+    // ---------- list view ----------
+    let dragFrom = null;
+
+    function move(from, to) {
+      if (to < 0 || to >= state.listings.length || from === to) return;
+      const list = [...state.listings];
+      const [item] = list.splice(from, 1);
+      list.splice(to, 0, item);
+      save(list, 'Order saved.').then(renderList);
+    }
+
+    function renderList() {
+      const rows = state.listings.map((l, i) => {
+        const up = el('button', { type: 'button', textContent: '▲', disabled: i === 0, onclick: () => move(i, i - 1) });
+        up.setAttribute('aria-label', `Move ${l.title} up`);
+        const down = el('button', { type: 'button', textContent: '▼', disabled: i === state.listings.length - 1, onclick: () => move(i, i + 1) });
+        down.setAttribute('aria-label', `Move ${l.title} down`);
+
+        const thumb = el('div', { className: 'thumb' });
+        thumb.style.backgroundImage = `url("${encodeURI(l.photos[0]).replace(/"/g, '%22')}")`;
+
+        const meta = el('div', { className: 'row-meta' },
+          el('span', { className: 'mono', textContent: formatPrice(l.price) }),
+          el('span', { className: `pill ${l.published ? 'live' : 'draft'}`, textContent: l.published ? '● Live' : '○ Draft' }));
+        if (l.status) meta.append(el('span', { className: 'pill', textContent: l.status }));
+        meta.append(el('span', { className: 'mono', textContent: `${l.photos.length} photo${l.photos.length === 1 ? '' : 's'}` }));
+
+        const row = el('li', { className: 'row', draggable: true },
+          el('div', { className: 'handle' }, up, down),
+          thumb,
+          el('div', { className: 'row-main' }, el('div', { className: 'row-title', textContent: l.title }), meta),
+          el('div', { className: 'row-actions' },
+            el('button', { type: 'button', textContent: 'Edit', onclick: () => openEditor(l) }),
+            el('button', { type: 'button', className: 'btn-danger', textContent: 'Delete', onclick: () => remove(l) })));
+
+        row.addEventListener('dragstart', () => { dragFrom = i; row.classList.add('dragging'); });
+        row.addEventListener('dragend', () => { row.classList.remove('dragging'); dragFrom = null; });
+        row.addEventListener('dragover', (e) => { e.preventDefault(); row.classList.add('drop-target'); });
+        row.addEventListener('dragleave', () => row.classList.remove('drop-target'));
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          row.classList.remove('drop-target');
+          if (dragFrom !== null) move(dragFrom, i);
+        });
+        return row;
+      });
+      $('rows').replaceChildren(...rows);
+      $('empty').hidden = state.listings.length > 0;
+    }
+
+    async function remove(listing) {
+      if (!confirm(`Delete "${listing.title}"? Its photos will be deleted too. This can't be undone.`)) return;
+      if (await save(state.listings.filter((l) => l.id !== listing.id), `Deleted "${listing.title}".`)) renderList();
+    }
+
+    // ---------- editor ----------
+    const fields = {
+      title: $('f-title'), price: $('f-price'), beds: $('f-beds'), baths: $('f-baths'), area: $('f-area'),
+      status: $('f-status'), extra: $('f-extra'), mlsUrl: $('f-mls'), description: $('f-desc'), published: $('f-published'),
+    };
+    fields.status.append(...STATUSES.map((s) => el('option', { value: s, textContent: s || '(no chip)' })));
+
+    function openEditor(listing) {
+      state.isNew = !listing;
+      state.editing = listing ? structuredClone(listing) : {
+        id: crypto.randomUUID(), title: '', price: 0, beds: 0, baths: 0, area: '', status: '',
+        description: '', mlsUrl: '', extra: '', photos: [], published: true,
+      };
+      const l = state.editing;
+      fields.title.value = l.title;
+      fields.price.value = listing ? l.price.toLocaleString('en-CA') : '';
+      fields.beds.value = listing ? l.beds : '';
+      fields.baths.value = listing ? l.baths : '';
+      fields.area.value = l.area;
+      fields.status.value = l.status;
+      fields.extra.value = l.extra;
+      fields.mlsUrl.value = l.mlsUrl;
+      fields.description.value = l.description;
+      fields.published.checked = l.published;
+      $('photoMsgs').replaceChildren();
+      state.dirty = false;
+      $('viewTitle').textContent = listing ? 'Edit listing' : 'New listing';
+      $('listView').hidden = true;
+      $('newBtn').hidden = true;
+      $('editor').hidden = false;
+      banner(null);
+      renderPhotos();
+      fields.title.focus();
+      window.scrollTo({ top: 0 });
+    }
+
+    function closeEditor() {
+      state.editing = null;
+      state.dirty = false;
+      $('editor').hidden = true;
+      $('listView').hidden = false;
+      $('newBtn').hidden = false;
+      $('viewTitle').textContent = 'Listings';
+    }
+
+    function photoMessage(text) {
+      $('photoMsgs').append(el('li', { textContent: text }));
+    }
+
+    function renderPhotos(pending = []) {
+      const photos = state.editing.photos;
+      const items = photos.map((url, i) => {
+        const thumb = el('div', { className: 'thumb' });
+        thumb.style.backgroundImage = `url("${encodeURI(url).replace(/"/g, '%22')}")`;
+        const swap = (j) => { [photos[i], photos[j]] = [photos[j], photos[i]]; state.dirty = true; renderPhotos(); };
+        const left = el('button', { type: 'button', textContent: '◀', disabled: i === 0, onclick: () => swap(i - 1) });
+        left.setAttribute('aria-label', `Move photo ${i + 1} earlier`);
+        const right = el('button', { type: 'button', textContent: '▶', disabled: i === photos.length - 1, onclick: () => swap(i + 1) });
+        right.setAttribute('aria-label', `Move photo ${i + 1} later`);
+        const del = el('button', {
+          type: 'button', textContent: '✕', className: 'btn-danger',
+          onclick: () => { photos.splice(i, 1); state.dirty = true; renderPhotos(); },
+        });
+        del.setAttribute('aria-label', `Remove photo ${i + 1}`);
+        const box = el('div', { className: 'photo' }, thumb, el('div', { className: 'controls' }, left, right, del));
+        if (i === 0) box.append(el('span', { className: 'cover', textContent: '★ Cover' }));
+        return box;
+      });
+      const uploading = pending.map((name) => el('div', { className: 'photo uploading' },
+        el('div', { className: 'thumb', textContent: 'Uploading…' }), el('span', { className: 'mono', textContent: name })));
+
+      const slots = MAX_PHOTOS - photos.length - pending.length;
+      const picker = el('label', { className: 'add-photo' });
+      const input = el('input', { type: 'file', accept: 'image/*', multiple: true });
+      input.addEventListener('change', () => addPhotos([...input.files]));
+      picker.append(input, el('span', { textContent: slots > 0 ? `+ Add photo${slots > 1 ? 's' : ''} (${slots} left)` : '' }));
+      picker.hidden = slots <= 0;
+
+      $('photos').replaceChildren(...items, ...uploading, picker);
+      $('saveBtn').disabled = state.uploads > 0;
+    }
+
+    const pendingNames = [];
+
+    async function addPhotos(files) {
+      $('photoMsgs').replaceChildren();
+      const listing = state.editing;
+      const room = MAX_PHOTOS - listing.photos.length - pendingNames.length;
+      if (files.length > room) photoMessage(`Only ${MAX_PHOTOS} photos per listing — skipped ${files.length - room}.`);
+      const queue = files.slice(0, Math.max(0, room));
+
+      state.uploads += queue.length;
+      pendingNames.push(...queue.map((f) => f.name));
+      renderPhotos(pendingNames);
+
+      await Promise.all(queue.map(async (file) => {
+        try {
+          let blob;
+          try {
+            blob = await resizeToWebp(file);
+          } catch {
+            photoMessage(`Couldn't read "${file.name}" — try a JPEG or PNG.`);
+            return;
+          }
+          const { status, data } = await api('POST', `/api/upload?listingId=${listing.id}`, blob, { 'content-type': blob.type });
+          if (status === 200 && state.editing === listing) {
+            listing.photos.push(data.url);
+            state.dirty = true;
+          } else if (status === 401) {
+            photoMessage(`"${file.name}" wasn't uploaded because your session expired. Log in again, then add it again.`);
+            showLogin('Your session expired. Log in again, then re-add the photo.');
+          } else if (status !== 200) {
+            photoMessage(`"${file.name}" failed to upload${data?.error ? `: ${data.error}` : ''}.`);
+          }
+        } finally {
+          state.uploads -= 1;
+          pendingNames.splice(pendingNames.indexOf(file.name), 1);
+          if (state.editing === listing) renderPhotos(pendingNames);
+        }
+      }));
+    }
+
+    $('editor').addEventListener('input', () => { state.dirty = true; });
+
+    function readForm() {
+      const l = state.editing;
+      const num = (v) => (v.trim() === '' ? NaN : Number(v));
+      return {
+        ...l,
+        title: fields.title.value.trim(),
+        price: Number.parseInt(fields.price.value.replace(/[^\d]/g, ''), 10),
+        beds: num(fields.beds.value),
+        baths: num(fields.baths.value),
+        area: fields.area.value.trim(),
+        status: fields.status.value,
+        extra: fields.extra.value.trim(),
+        mlsUrl: fields.mlsUrl.value.trim(),
+        description: fields.description.value.trim(),
+        published: fields.published.checked,
+        photos: [...l.photos],
+      };
+    }
+
+    function clientErrors(l) {
+      const errors = [];
+      if (!l.title) errors.push('Title is required.');
+      if (!Number.isInteger(l.price)) errors.push('Price is required (numbers only).');
+      if (!Number.isInteger(l.beds) || l.beds < 0) errors.push('Beds must be a whole number.');
+      if (!Number.isFinite(l.baths) || l.baths < 0 || !Number.isInteger(l.baths * 2)) errors.push('Baths must be a number like 2 or 2.5.');
+      if (l.mlsUrl && !/^https:\/\//i.test(l.mlsUrl)) errors.push('MLS link must start with https://');
+      if (!l.photos.length) errors.push('Add at least one photo.');
+      return errors;
+    }
+
+    $('editor').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (state.uploads > 0) return;
+      const listing = readForm();
+      const errors = clientErrors(listing);
+      if (errors.length) return banner('error', 'Please fix these before saving:', { list: errors });
+
+      const list = state.isNew
+        ? [listing, ...state.listings]
+        : state.listings.map((l) => (l.id === listing.id ? listing : l));
+      $('saveBtn').disabled = true;
+      const ok = await save(list, `Saved "${listing.title}".`);
+      $('saveBtn').disabled = false;
+      if (ok) {
+        closeEditor();
+        renderList();
+      }
+    });
+
+    $('cancelBtn').addEventListener('click', () => {
+      if (state.dirty && !confirm('Discard your changes to this listing?')) return;
+      banner(null);
+      closeEditor();
+    });
+
+    $('newBtn').addEventListener('click', () => openEditor(null));
+
+    window.addEventListener('beforeunload', (e) => {
+      if (state.dirty || state.uploads > 0) e.preventDefault();
+    });
+
+    load();
+  </script>
+</body>
+
+</html>
