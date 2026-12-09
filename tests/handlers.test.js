@@ -166,3 +166,16 @@ test('upload without cookie returns 401', async () => {
   const res = await h.upload(req(`/api/upload?listingId=${ID}`, { method: 'POST', body: new Uint8Array(1), headers: { 'content-type': 'image/webp' } }));
   assert.equal(res.status, 401);
 });
+
+test('unreadable listing data blocks saves instead of falling back to the seed', async () => {
+  const { h, store } = setup();
+  assert.equal((await put(h, 0, [listing()])).status, 200);
+  store.readLatest = async () => { throw new Error('Listing data could not be read'); };
+  const writes = [];
+  store.writeVersion = async (d) => { writes.push(d); };
+  store.writeMirror = async (d) => { writes.push(d); };
+  const res = await put(h, 0, [listing({ title: 'From seed' })]);
+  assert.equal(res.status, 503);
+  assert.deepEqual(writes, []);
+  assert.equal((await h.getListings(req('/api/listings?all=1', { auth: true }))).status, 503);
+});
