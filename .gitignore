@@ -3,3 +3,6 @@ images/*-original.*
 
 # Editor settings
 .vscode/
+
+# Dependencies
+node_modules/
