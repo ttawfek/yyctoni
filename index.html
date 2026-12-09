@@ -2940,7 +2940,10 @@
     .bh-listings-fallback[hidden] { display: none; }
 
     .bh-gallery {
-      width: min(1100px, 94vw);
+      /* the global "* { margin: 0 }" reset removes the browser's margin:auto that centers a modal dialog */
+      margin: auto;
+      width: min(1000px, 94vw);
+      max-width: none;
       max-height: 94vh;
       padding: 0;
       border: 1px solid var(--bh-line);
@@ -2963,7 +2966,7 @@
     .bh-gallery-img {
       display: block;
       width: 100%;
-      max-height: 68vh;
+      max-height: 62vh;
       object-fit: contain;
     }
 
@@ -3007,7 +3010,40 @@
       padding: 8px clamp(16px, 3vw, 28px) clamp(20px, 3vw, 28px);
     }
 
-    .bh-gallery-info .bh-listing-body { width: 100%; }
+    .bh-gallery-info .bh-listing-body { width: 100%; padding-top: 0; }
+
+    .bh-gallery-info .bh-listing-chip {
+      position: static;
+      justify-self: start;
+    }
+
+    .bh-gallery-facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .bh-gallery-facts div {
+      padding: 12px 14px;
+      border: 1px solid var(--bh-line);
+      border-radius: 12px;
+      background: var(--bh-card);
+    }
+
+    .bh-gallery-facts dt {
+      font-family: var(--bh-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--bh-soft);
+    }
+
+    .bh-gallery-facts dd {
+      margin-top: 4px;
+      font-weight: 700;
+      color: var(--bh-ink);
+    }
     .bh-gallery-desc { color: var(--bh-muted); white-space: pre-line; }
     .bh-gallery-desc:empty { display: none; }
     .bh-gallery-info [hidden] { display: none; }
@@ -3755,10 +3791,11 @@
               <button type="button" class="bh-gallery-close" id="galleryClose" aria-label="Close">&times;</button>
             </div>
             <div class="bh-gallery-info">
+              <span class="bh-listing-chip" id="galleryChip" hidden></span>
               <div class="bh-listing-body">
                 <h2 id="galleryTitle"></h2><strong id="galleryPrice"></strong>
-                <p id="galleryMeta"></p>
               </div>
+              <dl class="bh-gallery-facts" id="galleryFacts"></dl>
               <p class="bh-gallery-desc" id="galleryDesc"></p>
               <a class="bh-btn bh-btn--gold" id="galleryMls" target="_blank" rel="noopener" hidden>View on MLS&reg;</a>
             </div>
@@ -4569,7 +4606,21 @@
       current = listing;
       document.getElementById('galleryTitle').textContent = listing.title;
       document.getElementById('galleryPrice').textContent = formatPrice(listing.price);
-      document.getElementById('galleryMeta').textContent = metaLine(listing);
+      const chip = document.getElementById('galleryChip');
+      chip.textContent = listing.status;
+      chip.hidden = !listing.status;
+      const facts = [
+        ['Beds', listing.beds],
+        ['Baths', listing.baths],
+        ['Neighbourhood', listing.area],
+        ['Highlights', listing.extra],
+        ['Photos', listing.photos.length],
+      ].filter(([, value]) => value !== '' && value !== undefined && value !== null);
+      document.getElementById('galleryFacts').replaceChildren(...facts.map(([label, value]) => {
+        const item = el('div');
+        item.append(el('dt', '', label), el('dd', '', String(value)));
+        return item;
+      }));
       document.getElementById('galleryDesc').textContent = listing.description || '';
       const mls = document.getElementById('galleryMls');
       mls.hidden = !listing.mlsUrl;
